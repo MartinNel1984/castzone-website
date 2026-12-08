@@ -9,6 +9,9 @@ import type { User } from "@supabase/supabase-js";
 import BiteTimes from "@/components/BiteTimes";
 import VenueSpots from "@/components/VenueSpots";
 import { VENUE_WATER_LEVELS, GATE_NOTICES } from "@/data/waterConditions";
+import VaalLiveReadings from "@/components/VaalLiveReadings";
+import { isFreshNotice } from "@/lib/gateNotice";
+import { useNow } from "@/lib/useNow";
 import { DEPTH_MAP_SLUGS } from "@/data/depthMaps";
 import type { Venue } from "@/components/VenueMap";
 import { useShortlist } from "@/hooks/useShortlist";
@@ -77,6 +80,7 @@ function timeAgo(dateStr: string) {
 }
 
 export default function VenueContent() {
+  const now = useNow();
   const params = useParams();
   const slug = params.slug as string;
   const { toggle, has } = useShortlist();
@@ -269,7 +273,7 @@ export default function VenueContent() {
 
   // Water conditions data for this venue
   const waterData = VENUE_WATER_LEVELS[slug];
-  const latestNotices = GATE_NOTICES.filter((n) => n.latest);
+  const latestNotices = GATE_NOTICES.filter((n) => n.latest && isFreshNotice(n.date, now));
   const isVaalRiver = ["vaal-river-parys", "vaal-river-vereeniging"].includes(slug);
   const isBarrage  = slug === "vaal-barrage";
 
@@ -411,31 +415,18 @@ export default function VenueContent() {
             </div>
           )}
 
-          {/* Gate / river status — shown for Vaal system venues */}
+          {/* River status — shown for Vaal system venues */}
           {(isVaalRiver || isBarrage || slug === "vaal-dam" || slug === "bloemhof-dam") && (
-            <div className={`border rounded-lg p-3 mt-2 ${
-              isVaalRiver
-                ? "border-amber-700/50 bg-amber-900/10"
-                : "border-green-700/50 bg-green-900/10"
-            }`}>
-              <p className="text-xs font-body font-bold uppercase tracking-wider mb-2 text-pale-water">
-                Vaal System Gate Status
-              </p>
+            <div className="mt-2">
+              <VaalLiveReadings />
               {latestNotices.map((n, i) => (
-                <div key={i} className="text-xs font-body text-storm-text mb-1 last:mb-0">
-                  <span className={`font-bold mr-1 ${
-                    n.dam === "vaal" ? "text-green-400" : "text-amber-400"
-                  }`}>
-                    {n.dam === "vaal" ? "Vaal Dam:" : n.dam === "bloemhof" ? "Bloemhof:" : "Barrage:"}
+                <div key={i} className="text-xs font-body text-storm-text mb-1">
+                  <span className="font-bold mr-1 text-amber-400">
+                    {n.dam === "vaal" ? "Vaal Dam" : n.dam === "bloemhof" ? "Bloemhof" : "Barrage"} ({n.date}):
                   </span>
                   {n.text}
                 </div>
               ))}
-              {(isVaalRiver) && (
-                <p className="text-amber-300 text-xs mt-2 font-body">
-                  ⚠ Bloemhof releasing 250 m³/s — exercise caution near banks.
-                </p>
-              )}
             </div>
           )}
         </div>

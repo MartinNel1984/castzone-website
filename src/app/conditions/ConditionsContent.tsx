@@ -4,6 +4,9 @@ import { useState, useMemo } from "react";
 import Link from "next/link";
 import GateNoticeStaleness from "@/components/GateNoticeStaleness";
 import VaalLiveReadings from "@/components/VaalLiveReadings";
+import DamNews from "@/components/DamNews";
+import { isFreshNotice } from "@/lib/gateNotice";
+import { useNow } from "@/lib/useNow";
 import {
   ALL_DAMS,
   WC_DAMS, FS_DAMS, GP_DAMS, KZN_DAMS, LP_DAMS, MP_DAMS, NW_DAMS, EC_DAMS, NC_DAMS,
@@ -127,6 +130,8 @@ export default function ConditionsContent() {
   }
 
   const summary = provinceSummary(displayedDams.length === activeDams.length ? activeDams : displayedDams);
+  const now = useNow();
+  const hasFreshNotice = GATE_NOTICES.some((n) => isFreshNotice(n.date, now));
   const visibleNotices = showAllNotices ? GATE_NOTICES : GATE_NOTICES.slice(0, 6);
 
   return (
@@ -166,6 +171,8 @@ export default function ConditionsContent() {
       </div>
 
       <div className="mt-6"><VaalLiveReadings /></div>
+
+      <DamNews />
 
       {/* ── Vaal River safety guide (rules of thumb, no hardcoded flows) ── */}
       <div className="border border-red-900/50 rounded-lg p-5 bg-red-900/10 mb-6">
@@ -336,22 +343,20 @@ export default function ConditionsContent() {
       <div className="mb-8">
         <div className="flex items-center justify-between mb-3 flex-wrap gap-2">
           <h2 className="text-xl font-heading font-semibold text-bone-white ">Gate Notice History</h2>
-          <a
-            href="https://mobi.reservoir.org.za/dws-comms/"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="text-xs font-body text-cast-orange-text hover:text-bone-white transition-colors"
-          >
-            View on VB Hydrology →
-          </a>
         </div>
+
+        {!hasFreshNotice && GATE_NOTICES[0] && (
+          <p className="text-sm font-body text-storm-text mb-3">
+            Past DWS notices, the last one dated {GATE_NOTICES[0].date}. These are history, not current conditions.
+          </p>
+        )}
 
         <div className="border border-surface-teal rounded-lg overflow-hidden">
           {visibleNotices.map((notice, i) => (
             <div
               key={i}
               className={`px-4 py-3 border-b border-surface-teal/50 last:border-0 ${
-                notice.latest ? "bg-amber-900/10 border-l-2 border-l-amber-500" : ""
+                notice.latest && isFreshNotice(notice.date, now) ? "bg-amber-900/10 border-l-2 border-l-amber-500" : ""
               }`}
             >
               <div className="flex items-center gap-2 mb-1 flex-wrap">
@@ -365,7 +370,7 @@ export default function ConditionsContent() {
                 }`}>
                   {notice.dam === "bloemhof" ? "Bloemhof" : notice.dam === "barrage" ? "Barrage" : "Vaal Dam"}
                 </span>
-                {notice.latest && (
+                {notice.latest && isFreshNotice(notice.date, now) && (
                   <span className="text-xs font-body text-green-400 font-medium">Latest</span>
                 )}
               </div>
@@ -416,7 +421,7 @@ export default function ConditionsContent() {
 
       {/* ── Footer note ── */}
       <div className="border-t border-surface-teal pt-5 text-xs font-body text-storm-text space-y-1">
-        <p>Data sourced from <a href="https://www.dws.gov.za/hydrology/" target="_blank" rel="noopener noreferrer" className="text-cast-orange-text hover:text-bone-white">DWS Hydrological Services</a> and <a href="https://mobi.reservoir.org.za/dws-comms/" target="_blank" rel="noopener noreferrer" className="text-cast-orange-text hover:text-bone-white">VB Hydrology (DWS Comms)</a>. Updated weekly every Monday. CastZone does not warrant the accuracy of DWS data — always exercise caution near water.</p>
+        <p>Data sourced from <a href="https://www.dws.gov.za/hydrology/" target="_blank" rel="noopener noreferrer" className="text-cast-orange-text hover:text-bone-white">DWS Hydrological Services</a>; dam news headlines from SAnews. Dam levels updated weekly every Monday. CastZone does not warrant the accuracy of DWS data — always exercise caution near water.</p>
       </div>
 
     </div>

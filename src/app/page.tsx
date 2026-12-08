@@ -8,6 +8,8 @@ import ShareButtons from "@/components/ShareButtons";
 import BiteTimes from "@/components/BiteTimes";
 import GateNoticeStaleness from "@/components/GateNoticeStaleness";
 import VaalLiveReadings from "@/components/VaalLiveReadings";
+import DamNews from "@/components/DamNews";
+import { isFreshNotice } from "@/lib/gateNotice";
 import { GATE_NOTICES, GATE_STATUS } from "@/data/waterConditions";
 import { useSpot, JOHANNESBURG } from "@/lib/geo";
 import { categoryIcon, discountPct, formatPrice, isExpired, type Deal } from "@/lib/deals";
@@ -206,13 +208,9 @@ export default function HomePage() {
   const latestVaal = GATE_NOTICES.find((n) => n.dam === "vaal" && n.latest);
   const latestBloemhof = GATE_NOTICES.find((n) => n.dam === "bloemhof" && n.latest);
   const latestBarrage = GATE_NOTICES.find((n) => n.dam === "barrage" && n.latest);
-  // A written notice only drives the alert colour while it is recent; old notices are shown dated but never alarm.
-  const noticeFresh = (d?: string) => {
-    const m = d?.match(/(\d{1,2})\s+([A-Za-z]{3})[a-z]*\s+(\d{4})/);
-    if (!m) return false;
-    const t = Date.parse(`${m[1]} ${m[2]} ${m[3]}`);
-    return !Number.isNaN(t) && nowMs - t < 7 * 86_400_000;
-  };
+  // Written notices are only shown while recent; an old one must never read as current.
+  const noticeFresh = (d?: string) => !!d && isFreshNotice(d, nowMs);
+  const showNotices = [latestVaal, latestBloemhof, latestBarrage].some((n) => noticeFresh(n?.date));
   const bloemhofLevel = latestBloemhof && noticeFresh(latestBloemhof.date) ? vaalAlertLevel(latestBloemhof.text) : "normal";
   const bannerColour =
     bloemhofLevel === "danger" ? "border-red-600/60 bg-red-900/10" :
@@ -455,37 +453,41 @@ export default function HomePage() {
       {/* Angler Safety — Vaal River */}
       <Section title={`${safetyIcon} Angler Safety — Vaal River`} action={{ label: "Full dam levels", href: "/conditions" }} texture>
         <VaalLiveReadings />
-        <div className={`border rounded-lg p-5 mb-5 ${bannerColour}`}>
-          <p className={`font-mono uppercase tracking-wider text-xs mb-3 ${titleColour}`}>
-            Latest Gate Notices — issued by DWS (check the dates)
-          </p>
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            {[
-              { label: "Vaal Dam", notice: latestVaal, colour: "text-blue-300" },
-              { label: "Bloemhof", notice: latestBloemhof, colour: titleColour },
-              { label: "Barrage", notice: latestBarrage, colour: "text-teal-300" },
-            ].map(({ label, notice, colour }) => (
-              <div key={label} className="bg-black/20 rounded p-3">
-                <p className={`text-xs font-mono font-semibold uppercase tracking-wider mb-1 ${colour}`}>{label}</p>
-                {notice ? (
-                  <>
-                    <p className="text-bone-white text-sm font-body leading-snug">{notice.text}</p>
-                    <p className="text-storm-text text-xs mt-1 font-mono">{notice.date}</p>
-                  </>
-                ) : (
-                  <p className="text-storm-text text-sm font-body">No recent notice</p>
-                )}
-              </div>
-            ))}
-          </div>
-          {bloemhofLevel !== "normal" && (
-            <p className={`mt-4 text-sm font-body font-medium ${titleColour}`}>
-              {bloemhofLevel === "danger"
-                ? "⚠ Bloemhof releasing at high volume — avoid all Vaal River banks. Strong current and rising water levels expected downstream."
-                : "⚠ Bloemhof releasing water — exercise caution near Vaal River banks. Current stronger than normal downstream of Parys."}
+        {showNotices && (
+          <div className={`border rounded-lg p-5 mb-5 ${bannerColour}`}>
+            <p className={`font-mono uppercase tracking-wider text-xs mb-3 ${titleColour}`}>
+              Latest Gate Notices — issued by DWS (check the dates)
             </p>
-          )}
-        </div>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              {[
+                { label: "Vaal Dam", notice: noticeFresh(latestVaal?.date) ? latestVaal : undefined, colour: "text-blue-300" },
+                { label: "Bloemhof", notice: noticeFresh(latestBloemhof?.date) ? latestBloemhof : undefined, colour: titleColour },
+                { label: "Barrage", notice: noticeFresh(latestBarrage?.date) ? latestBarrage : undefined, colour: "text-teal-300" },
+              ].map(({ label, notice, colour }) => (
+                <div key={label} className="bg-black/20 rounded p-3">
+                  <p className={`text-xs font-mono font-semibold uppercase tracking-wider mb-1 ${colour}`}>{label}</p>
+                  {notice ? (
+                    <>
+                      <p className="text-bone-white text-sm font-body leading-snug">{notice.text}</p>
+                      <p className="text-storm-text text-xs mt-1 font-mono">{notice.date}</p>
+                    </>
+                  ) : (
+                    <p className="text-storm-text text-sm font-body">No recent notice</p>
+                  )}
+                </div>
+              ))}
+            </div>
+            {bloemhofLevel !== "normal" && (
+              <p className={`mt-4 text-sm font-body font-medium ${titleColour}`}>
+                {bloemhofLevel === "danger"
+                  ? "⚠ Bloemhof releasing at high volume — avoid all Vaal River banks. Strong current and rising water levels expected downstream."
+                  : "⚠ Bloemhof releasing water — exercise caution near Vaal River banks. Current stronger than normal downstream of Parys."}
+              </p>
+            )}
+          </div>
+        )}
+
+        <DamNews />
 
         <GateNoticeStaleness latestDate={GATE_NOTICES.find((n) => n.latest)?.date ?? ""} status={GATE_STATUS} />
 
@@ -495,7 +497,7 @@ export default function HomePage() {
               section: "Upper Vaal",
               stretch: "Vaal Dam → Parys (~150 km)",
               slug: "vaal-river-parys",
-              tip: "Responds to Vaal Dam gate openings within 24–48 hours. Check the Vaal Dam gate notice before fishing the Parys banks.",
+              tip: "Responds to Vaal Dam gate openings within 24–48 hours. Check the Vaal Dam release figure before fishing the Parys banks.",
             },
             {
               section: "Middle Vaal",

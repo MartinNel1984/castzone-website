@@ -1,19 +1,20 @@
-// Prints a short Angler Safety / Vaal River dam summary as one JSON line,
-// for the WhatsApp digest. Reads the same committed data the site renders
-// (src/data/waterConditions.ts) — no live fetch, so it's always in sync with
-// whatever the DWS scraper (Home Server cron) last wrote.
+// Prints a short Angler Safety / Vaal River summary as one JSON line, for the
+// WhatsApp digest: weekly dam levels plus the live release figures the site shows.
 //
 // Usage: npx tsx scripts/angler_safety_summary.ts
 
-import { ALL_DAMS, GATE_NOTICES, GATE_STATUS, DATA_UPDATED } from "../src/data/waterConditions";
+import { readFileSync } from "node:fs";
+import { ALL_DAMS, DATA_UPDATED } from "../src/data/waterConditions";
 
-function vaalAlertLevel(text: string): "danger" | "caution" | "normal" {
-  const m = text.match(/(\d[\d\s]*)\s*m³\/s/i);
-  if (!m) return "normal";
-  const cms = parseInt(m[1].replace(/\s/g, ""), 10);
-  if (cms >= 500) return "danger";
-  if (cms >= 100) return "caution";
-  return "normal";
+// Live DWS release figures; null if the file is missing or over 12 hours old.
+function liveFlow(): { vaal: number; bloemhof: number } | null {
+  try {
+    const d = JSON.parse(readFileSync("out/vaal-live.json", "utf8"));
+    if (Date.now() - new Date(d.fetchedAt).getTime() > 12 * 3_600_000) return null;
+    return { vaal: d.vaalDamOutflow.value, bloemhof: d.bloemhofOutflow.value };
+  } catch {
+    return null;
+  }
 }
 
 function dam(name: string) {
@@ -25,21 +26,17 @@ function main() {
   const bloemhofDam = dam("Bloemhof Dam");
   const gariepDam = dam("Gariep Dam");
 
-  const latestVaal = GATE_NOTICES.find((n) => n.dam === "vaal" && n.latest);
-  const latestBloemhof = GATE_NOTICES.find((n) => n.dam === "bloemhof" && n.latest);
-  const latestBarrage = GATE_NOTICES.find((n) => n.dam === "barrage" && n.latest);
-  const level = latestBloemhof ? vaalAlertLevel(latestBloemhof.text) : "normal";
+  const flow = liveFlow();
+  const worst = flow ? Math.max(flow.vaal, flow.bloemhof) : 0;
+  const level = worst >= 500 ? "danger" : worst >= 100 ? "caution" : "normal";
 
   console.log(JSON.stringify({
     dataUpdated: DATA_UPDATED,
-    season: GATE_STATUS.season,
     level,
+    flow,
     vaalPct: vaalDam?.pct ?? null,
     bloemhofPct: bloemhofDam?.pct ?? null,
     gariepPct: gariepDam?.pct ?? null,
-    vaalNotice: latestVaal ? { text: latestVaal.text, date: latestVaal.date } : null,
-    bloemhofNotice: latestBloemhof ? { text: latestBloemhof.text, date: latestBloemhof.date } : null,
-    barrageNotice: latestBarrage ? { text: latestBarrage.text, date: latestBarrage.date } : null,
   }));
 }
 

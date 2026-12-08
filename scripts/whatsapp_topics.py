@@ -61,15 +61,10 @@ def send_whatsapp(msg: str):
 
 def build_safety_message() -> str | None:
     d = run_tsx("angler_safety_summary.ts")
-    if d["season"] == "closed":
-        gate_line = f"DWS flood-season reporting closed since {d['vaalNotice']['date'] if d['vaalNotice'] else 'winter'} (low/valve flow, no gate changes expected)."
+    if d.get("flow"):
+        flow_line = f"Releasing now: Vaal Dam {d['flow']['vaal']:.0f} m³/s, Bloemhof {d['flow']['bloemhof']:.0f} m³/s."
     else:
-        parts = []
-        if d.get("vaalNotice"):
-            parts.append(f"Vaal Dam: {d['vaalNotice']['text']}")
-        if d.get("bloemhofNotice"):
-            parts.append(f"Bloemhof: {d['bloemhofNotice']['text']}")
-        gate_line = " ".join(parts) if parts else "No recent gate notices."
+        flow_line = "Live release figures unavailable, check before you fish."
     caution = ""
     if d["level"] == "danger":
         caution = " ⚠️ High-volume release — avoid all Vaal River banks."
@@ -78,7 +73,7 @@ def build_safety_message() -> str | None:
     return (
         f"🌊 CastZone Angler Safety — Vaal River (dam levels as of {d['dataUpdated']}): "
         f"Vaal Dam {d['vaalPct']}%, Bloemhof {d['bloemhofPct']}%, Gariep {d['gariepPct']}%. "
-        f"{gate_line}{caution} Full dam levels: {SITE}/conditions"
+        f"{flow_line}{caution} Full dam levels: {SITE}/conditions"
     )
 
 

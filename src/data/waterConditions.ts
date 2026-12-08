@@ -318,7 +318,8 @@ export const VENUE_WATER_LEVELS: Record<string, { pct: number; lastYear: number;
   );
 
 // ─── Vaal System gate notices ─────────────────────────────────────────────
-// Auto-updated daily from mobi.reservoir.org.za/dws-comms/
+// Scraped daily from mobi.reservoir.org.za/dws-comms/ (offline since late 2026).
+// Only shown as current while under a week old (src/lib/gateNotice.ts).
 // via .github/workflows/update-conditions.yml
 export const GATE_NOTICES: GateNotice[] = gateNoticesData as GateNotice[];
 export const GATE_STATUS: GateStatus = gateStatusData as GateStatus;
