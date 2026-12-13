@@ -1,14 +1,14 @@
 {
- "fetchedAt": "2026-12-13T16:10:07+00:00",
+ "fetchedAt": "2026-12-13T19:10:07+00:00",
  "source": "https://www.dws.gov.za/hydrology/Unverified",
  "vaalDamCapacity": {
   "station": "C1R001",
-  "time": "2026-12-13 14:00",
+  "time": "2026-12-13 17:00",
   "value": 109.18
  },
  "vaalDamOutflow": {
   "station": "C2H122",
-  "time": "2026-12-13 15:00",
+  "time": "2026-12-13 17:00",
   "value": 25.17
  },
  "bloemhofOutflow": {
