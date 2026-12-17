@@ -18,6 +18,8 @@ const STATIC_ROUTES = [
   "/login",
   "/register",
   "/rules",
+  "/privacy",
+  "/terms",
   "/search",
   "/tournaments",
   "/specials",

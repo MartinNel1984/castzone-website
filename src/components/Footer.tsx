@@ -99,6 +99,8 @@ export default function Footer() {
                 { label: "Rules", href: "/rules" },
                 { label: "Contact", href: "/contact" },
                 { label: "Advertise", href: "/advertise" },
+                { label: "Privacy", href: "/privacy" },
+                { label: "Terms", href: "/terms" },
               ].map((item) => (
                 <li key={item.label}>
                   <Link href={item.href} className="text-storm-text hover:text-pale-water text-sm cz-transition">

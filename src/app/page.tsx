@@ -264,7 +264,7 @@ export default function HomePage() {
               </h1>
               <p className="mt-2 font-script text-2xl text-cast-orange-text">Tight lines, always.</p>
               <p className="text-pale-water text-lg leading-relaxed mt-6 font-body max-w-xl">
-                Bass, saltwater, specimen and everything in between. Join the forum built for SA anglers — share catches, find venues, buy gear, and connect.
+                Bass, saltwater, specimen and everything in between. Join the forum built for SA anglers — share catches, find venues, check dam levels, and connect.
               </p>
 
               {/* Auth-aware CTAs */}
@@ -290,20 +290,20 @@ export default function HomePage() {
             <div className="bg-deep-water-light border border-surface-teal rounded-lg p-5">
               <div className="flex items-center justify-between mb-4">
                 <p className="cz-eyebrow text-cast-orange-text">Vaal River — Live Reading</p>
-                <span className="font-mono text-xs text-storm-text">{latestBloemhof?.date ?? "—"}</span>
+                <span className="font-mono text-xs text-storm-text">{noticeFresh(latestBloemhof?.date) ? latestBloemhof?.date : "—"}</span>
               </div>
               <div className="divide-y divide-surface-teal/40">
                 <div className="flex items-center justify-between py-2 font-mono text-sm">
                   <span className="text-storm-text">Bloemhof release</span>
-                  <span className={titleColour}>{latestBloemhof?.text ?? "No recent notice"}</span>
+                  <span className={titleColour}>{noticeFresh(latestBloemhof?.date) ? latestBloemhof?.text : "No recent notice"}</span>
                 </div>
                 <div className="flex items-center justify-between py-2 font-mono text-sm">
                   <span className="text-storm-text">Vaal Dam gate</span>
-                  <span className="text-bone-white">{latestVaal?.text ?? "No recent notice"}</span>
+                  <span className="text-bone-white">{noticeFresh(latestVaal?.date) ? latestVaal?.text : "No recent notice"}</span>
                 </div>
                 <div className="flex items-center justify-between py-2 font-mono text-sm">
                   <span className="text-storm-text">Barrage flow</span>
-                  <span className="text-bone-white">{latestBarrage?.text ?? "No recent notice"}</span>
+                  <span className="text-bone-white">{noticeFresh(latestBarrage?.date) ? latestBarrage?.text : "No recent notice"}</span>
                 </div>
                 <div className="flex items-center justify-between py-2 font-mono text-sm">
                   <span className="text-storm-text">Your spot</span>
