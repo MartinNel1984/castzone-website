@@ -61,9 +61,11 @@ jobs:
         run: python3 deals-bot/notify_deals.py
 
       - name: Angler safety / bite times WhatsApp topic
+        env:
+          TEST_TOPIC: ${{ github.event.inputs.test_topic }}
         run: |
-          if [ -n "${{ github.event.inputs.test_topic }}" ]; then
-            python3 scripts/whatsapp_topics.py --topic="${{ github.event.inputs.test_topic }}"
+          if [ -n "$TEST_TOPIC" ]; then
+            python3 scripts/whatsapp_topics.py --topic="$TEST_TOPIC"
           else
             python3 scripts/whatsapp_topics.py
           fi
