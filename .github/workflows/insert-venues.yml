@@ -11,7 +11,7 @@ jobs:
   insert:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - name: Insert venues via Supabase REST
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
