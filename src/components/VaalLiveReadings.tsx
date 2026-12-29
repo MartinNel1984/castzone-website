@@ -25,6 +25,25 @@ const STYLE = {
   normal: { box: "border-surface-teal bg-deep-water-light", text: "text-teal-300", label: "Low flow — normal conditions" },
 };
 
+// Latest DWS readings, or null while loading, unavailable or too old to show as current.
+export function useFreshVaalLive(): Live | null {
+  const [live, setLive] = useState<Live | null>(null);
+  useEffect(() => {
+    let cancelled = false;
+    fetch("/vaal-live.json", { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : Promise.reject()))
+      .then((d: Live) => {
+        const ageH = (Date.now() - new Date(d.fetchedAt).getTime()) / 3_600_000;
+        if (!cancelled && ageH <= MAX_AGE_HOURS) setLive(d);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+  return live;
+}
+
 export default function VaalLiveReadings() {
   const [live, setLive] = useState<Live | null>(null);
   const [state, setState] = useState<"loading" | "ok" | "stale">("loading");

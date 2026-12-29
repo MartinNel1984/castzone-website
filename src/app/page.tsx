@@ -7,7 +7,7 @@ import type { User } from "@supabase/supabase-js";
 import ShareButtons from "@/components/ShareButtons";
 import BiteTimes from "@/components/BiteTimes";
 import GateNoticeStaleness from "@/components/GateNoticeStaleness";
-import VaalLiveReadings from "@/components/VaalLiveReadings";
+import VaalLiveReadings, { flowLevel, useFreshVaalLive } from "@/components/VaalLiveReadings";
 import DamNews from "@/components/DamNews";
 import { isFreshNotice } from "@/lib/gateNotice";
 import { GATE_NOTICES, GATE_STATUS } from "@/data/waterConditions";
@@ -220,6 +220,14 @@ export default function HomePage() {
     bloemhofLevel === "danger" ? "text-red-400" :
     bloemhofLevel === "caution" ? "text-amber-400" :
     "text-pale-water";
+  // Hero panel: a recent written notice wins, otherwise the measured DWS figure.
+  const live = useFreshVaalLive();
+  const flow = (v?: number) => (v === undefined ? undefined : `${v.toFixed(v < 10 ? 1 : 0)} m³/s`);
+  const flowColour = (v?: number) =>
+    v === undefined ? "text-bone-white" :
+    flowLevel(v) === "danger" ? "text-red-400" :
+    flowLevel(v) === "caution" ? "text-amber-400" :
+    "text-bone-white";
   const safetyIcon = bloemhofLevel === "danger" ? "🚨" : bloemhofLevel === "caution" ? "⚠️" : "ℹ️";
 
   return (
@@ -290,21 +298,32 @@ export default function HomePage() {
             <div className="bg-deep-water-light border border-surface-teal rounded-lg p-5">
               <div className="flex items-center justify-between mb-4">
                 <p className="cz-eyebrow text-cast-orange-text">Vaal River — Live Reading</p>
-                <span className="font-mono text-xs text-storm-text">{noticeFresh(latestBloemhof?.date) ? latestBloemhof?.date : "—"}</span>
+                <span className="font-mono text-xs text-storm-text">{live?.bloemhofOutflow.time ?? (noticeFresh(latestBloemhof?.date) ? latestBloemhof?.date : "—")}</span>
               </div>
               <div className="divide-y divide-surface-teal/40">
                 <div className="flex items-center justify-between py-2 font-mono text-sm">
                   <span className="text-storm-text">Bloemhof release</span>
-                  <span className={titleColour}>{noticeFresh(latestBloemhof?.date) ? latestBloemhof?.text : "No recent notice"}</span>
+                  <span className={noticeFresh(latestBloemhof?.date) ? titleColour : flowColour(live?.bloemhofOutflow.value)}>
+                    {noticeFresh(latestBloemhof?.date) ? latestBloemhof?.text : flow(live?.bloemhofOutflow.value) ?? "No recent notice"}
+                  </span>
                 </div>
                 <div className="flex items-center justify-between py-2 font-mono text-sm">
-                  <span className="text-storm-text">Vaal Dam gate</span>
-                  <span className="text-bone-white">{noticeFresh(latestVaal?.date) ? latestVaal?.text : "No recent notice"}</span>
+                  <span className="text-storm-text">Vaal Dam outflow</span>
+                  <span className={noticeFresh(latestVaal?.date) ? "text-bone-white" : flowColour(live?.vaalDamOutflow.value)}>
+                    {noticeFresh(latestVaal?.date) ? latestVaal?.text : flow(live?.vaalDamOutflow.value) ?? "No recent notice"}
+                  </span>
                 </div>
-                <div className="flex items-center justify-between py-2 font-mono text-sm">
-                  <span className="text-storm-text">Barrage flow</span>
-                  <span className="text-bone-white">{noticeFresh(latestBarrage?.date) ? latestBarrage?.text : "No recent notice"}</span>
-                </div>
+                {noticeFresh(latestBarrage?.date) ? (
+                  <div className="flex items-center justify-between py-2 font-mono text-sm">
+                    <span className="text-storm-text">Barrage flow</span>
+                    <span className="text-bone-white">{latestBarrage?.text}</span>
+                  </div>
+                ) : live?.vaalDamCapacity ? (
+                  <div className="flex items-center justify-between py-2 font-mono text-sm">
+                    <span className="text-storm-text">Vaal Dam level</span>
+                    <span className="text-bone-white">{live.vaalDamCapacity.value.toFixed(0)}% full</span>
+                  </div>
+                ) : null}
                 <div className="flex items-center justify-between py-2 font-mono text-sm">
                   <span className="text-storm-text">Your spot</span>
                   <span className="text-bone-white">{spot.label}</span>
