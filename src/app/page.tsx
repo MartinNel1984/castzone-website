@@ -499,8 +499,8 @@ export default function HomePage() {
             {bloemhofLevel !== "normal" && (
               <p className={`mt-4 text-sm font-body font-medium ${titleColour}`}>
                 {bloemhofLevel === "danger"
-                  ? "⚠ Bloemhof releasing at high volume — avoid all Vaal River banks. Strong current and rising water levels expected downstream."
-                  : "⚠ Bloemhof releasing water — exercise caution near Vaal River banks. Current stronger than normal downstream of Parys."}
+                  ? "⚠ Bloemhof releasing at high volume — stay off the banks below Bloemhof Dam. Strong current and rising water levels expected downstream."
+                  : "⚠ Bloemhof releasing water — exercise caution near Vaal River banks. Current stronger than normal downstream of Bloemhof Dam."}
               </p>
             )}
           </div>
@@ -514,21 +514,21 @@ export default function HomePage() {
           {[
             {
               section: "Upper Vaal",
-              stretch: "Vaal Dam → Parys (~150 km)",
-              slug: "vaal-river-parys",
-              tip: "Responds to Vaal Dam gate openings within 24–48 hours. Check the Vaal Dam release figure before fishing the Parys banks.",
+              stretch: "Vaal Dam → Barrage (Vereeniging)",
+              slug: "vaal-river-vereeniging",
+              tip: "First to feel a change in Vaal Dam releases. Check the Vaal Dam release figure before you go.",
             },
             {
               section: "Middle Vaal",
-              stretch: "Parys → Vereeniging / Barrage (~180 km)",
-              slug: "vaal-barrage",
-              tip: "Affected by Bloemhof releases 3–5 days after discharge. When Bloemhof is releasing over 300 m³/s, bank levels rise significantly.",
+              stretch: "Barrage → Parys → Bloemhof Dam",
+              slug: "vaal-river-parys",
+              tip: "Gets Vaal Dam water after it passes the Barrage, so changes arrive later. Check the Vaal Dam release figure for the past few days.",
             },
             {
               section: "Lower Vaal",
-              stretch: "Barrage → Boegoeberg (~400 km)",
-              slug: "vaal-river-vereeniging",
-              tip: "Barrage controls flow into the lower reach. Controlled releases make this section more predictable — but always check current notices.",
+              stretch: "Bloemhof Dam → Douglas",
+              slug: "vaal-river-christiana",
+              tip: "Controlled by Bloemhof Dam. Check the Bloemhof release figure before fishing at Christiana, Warrenton or further down.",
             },
           ].map(({ section, stretch, slug, tip }) => (
             <Card key={section} href={`/venues/${slug}`} className="p-4">

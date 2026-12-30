@@ -69,7 +69,8 @@ def build_safety_message() -> str | None:
     if d["level"] == "danger":
         caution = " ⚠️ High-volume release — avoid all Vaal River banks."
     elif d["level"] == "caution":
-        caution = " ⚠️ Release in progress — stronger current than normal downstream of Parys."
+        below = [n for n, k in (("Vaal Dam", "vaal"), ("Bloemhof Dam", "bloemhof")) if d["flow"][k] >= 100]
+        caution = f" ⚠️ Release in progress — stronger current than normal below {' and '.join(below)}."
     return (
         f"🌊 CastZone Angler Safety — Vaal River (dam levels as of {d['dataUpdated']}): "
         f"Vaal Dam {d['vaalPct']}%, Bloemhof {d['bloemhofPct']}%, Gariep {d['gariepPct']}%. "
