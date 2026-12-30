@@ -318,7 +318,13 @@ export default function HomePage() {
                     <span className="text-storm-text">Barrage flow</span>
                     <span className="text-bone-white">{latestBarrage?.text}</span>
                   </div>
-                ) : live?.vaalDamCapacity ? (
+                ) : live?.barrageOutflow ? (
+                  <div className="flex items-center justify-between py-2 font-mono text-sm">
+                    <span className="text-storm-text">Below the Barrage</span>
+                    <span className={flowColour(live.barrageOutflow.value)}>{flow(live.barrageOutflow.value)}</span>
+                  </div>
+                ) : null}
+                {live?.vaalDamCapacity ? (
                   <div className="flex items-center justify-between py-2 font-mono text-sm">
                     <span className="text-storm-text">Vaal Dam level</span>
                     <span className="text-bone-white">{live.vaalDamCapacity.value.toFixed(0)}% full</span>
@@ -522,7 +528,7 @@ export default function HomePage() {
               section: "Middle Vaal",
               stretch: "Barrage → Parys → Bloemhof Dam",
               slug: "vaal-river-parys",
-              tip: "Gets Vaal Dam water after it passes the Barrage, so changes arrive later. Check the Vaal Dam release figure for the past few days.",
+              tip: "Check the flow below the Barrage before you go. Above 100 m³/s, stay back from the edge and do not wade.",
             },
             {
               section: "Lower Vaal",

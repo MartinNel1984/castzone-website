@@ -14,6 +14,8 @@ OUT = ROOT / "out" / "vaal-live.json"
 # station name on DWS page -> key
 WANTED = {
     "Vaal at Vaal Dam": "vaalDamCapacity",
+    # C2H140, just below the Vaal Barrage and upstream of Parys
+    "Vaal at Woodlands": "barrageOutflow",
     "Outflow from Vaal Dam": "vaalDamOutflow",
     "Vaal at Bloemhof Dam": "bloemhofCapacity",
     "Outflow from Bloemhof Dam": "bloemhofOutflow",

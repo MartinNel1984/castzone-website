@@ -9,9 +9,16 @@ type Live = {
   vaalDamOutflow: Reading;
   bloemhofCapacity?: Reading;
   bloemhofOutflow: Reading;
+  barrageOutflow?: Reading;
 };
 
 const MAX_AGE_HOURS = 12;
+
+// One gauge can stop reporting while the rest carry on, so check its own reading time (SAST).
+function dropOldBarrage(d: Live): Live {
+  const t = d.barrageOutflow ? Date.parse(`${d.barrageOutflow.time.replace(" ", "T")}+02:00`) : NaN;
+  return Date.now() - t <= MAX_AGE_HOURS * 3_600_000 ? d : { ...d, barrageOutflow: undefined };
+}
 
 export function flowLevel(cms: number): "danger" | "caution" | "normal" {
   if (cms >= 500) return "danger";
@@ -34,7 +41,7 @@ export function useFreshVaalLive(): Live | null {
       .then((r) => (r.ok ? r.json() : Promise.reject()))
       .then((d: Live) => {
         const ageH = (Date.now() - new Date(d.fetchedAt).getTime()) / 3_600_000;
-        if (!cancelled && ageH <= MAX_AGE_HOURS) setLive(d);
+        if (!cancelled && ageH <= MAX_AGE_HOURS) setLive(dropOldBarrage(d));
       })
       .catch(() => {});
     return () => {
@@ -55,7 +62,7 @@ export default function VaalLiveReadings() {
       .then((d: Live) => {
         if (cancelled) return;
         const ageH = (Date.now() - new Date(d.fetchedAt).getTime()) / 3_600_000;
-        setLive(d);
+        setLive(dropOldBarrage(d));
         setState(ageH <= MAX_AGE_HOURS ? "ok" : "stale");
       })
       .catch(() => !cancelled && setState("stale"));
@@ -78,11 +85,12 @@ export default function VaalLiveReadings() {
     );
   }
 
-  const worst = Math.max(live.vaalDamOutflow.value, live.bloemhofOutflow.value);
+  const worst = Math.max(live.vaalDamOutflow.value, live.bloemhofOutflow.value, live.barrageOutflow?.value ?? 0);
   const level = flowLevel(worst);
   const s = STYLE[level];
   const cards = [
     { label: "Vaal Dam release", r: live.vaalDamOutflow, cap: live.vaalDamCapacity },
+    ...(live.barrageOutflow ? [{ label: "Below the Barrage", r: live.barrageOutflow, cap: undefined }] : []),
     { label: "Bloemhof release", r: live.bloemhofOutflow, cap: live.bloemhofCapacity },
   ];
 
@@ -92,7 +100,7 @@ export default function VaalLiveReadings() {
         <p className={`font-mono uppercase tracking-wider text-xs ${s.text}`}>Live flow — measured by DWS</p>
         <p className={`text-xs font-mono font-semibold ${s.text}`}>{s.label}</p>
       </div>
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         {cards.map(({ label, r, cap }) => (
           <div key={label} className="bg-black/20 rounded p-3">
             <p className="text-xs font-mono font-semibold uppercase tracking-wider mb-1 text-blue-300">{label}</p>

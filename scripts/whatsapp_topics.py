@@ -62,14 +62,16 @@ def send_whatsapp(msg: str):
 def build_safety_message() -> str | None:
     d = run_tsx("angler_safety_summary.ts")
     if d.get("flow"):
-        flow_line = f"Releasing now: Vaal Dam {d['flow']['vaal']:.0f} m³/s, Bloemhof {d['flow']['bloemhof']:.0f} m³/s."
+        barrage = d["flow"].get("barrage")
+        below_barrage = f" below the Barrage {barrage:.0f} m³/s," if barrage is not None else ""
+        flow_line = f"Flow now: Vaal Dam {d['flow']['vaal']:.0f} m³/s,{below_barrage} Bloemhof {d['flow']['bloemhof']:.0f} m³/s."
     else:
         flow_line = "Live release figures unavailable, check before you fish."
     caution = ""
     if d["level"] == "danger":
         caution = " ⚠️ High-volume release — avoid all Vaal River banks."
     elif d["level"] == "caution":
-        below = [n for n, k in (("Vaal Dam", "vaal"), ("Bloemhof Dam", "bloemhof")) if d["flow"][k] >= 100]
+        below = [n for n, k in (("Vaal Dam", "vaal"), ("the Barrage", "barrage"), ("Bloemhof Dam", "bloemhof")) if (d["flow"].get(k) or 0) >= 100]
         caution = f" ⚠️ Release in progress — stronger current than normal below {' and '.join(below)}."
     return (
         f"🌊 CastZone Angler Safety — Vaal River (dam levels as of {d['dataUpdated']}): "
