@@ -99,7 +99,7 @@ export const FS_DAMS: DamLevel[] = [
   { name: "Krugersdrift Dam",  river: "Modder River",           fsc:   71.5, pct: 90.1, lastWeek: 90.6, lastYear: 102.7, province: "Free State" },
   { name: "Koppies Dam",       river: "Renoster River",         fsc:   42.4, pct: 95.8, lastWeek: 97.1, lastYear: 102.7, province: "Free State", venueSlug: "koppies-dam" },
   { name: "Tierpoort Dam",     river: "Tierpoort River",        fsc:   34.0, pct: 88.4, lastWeek: 91, lastYear: 101.8, province: "Free State" },
-  { name: "Vaalrivier Barrage",river: "Vaal River",             fsc:   53.7, pct:  99.5, lastWeek:  95.6, lastYear:  96.8, province: "Free State", venueSlug: "vaal-barrage" },
+  { name: "Vaalrivier Barrage",river: "Vaal River",             fsc:   53.7, pct:  97.8, lastWeek:  97.8, lastYear:  86.9, province: "Free State", venueSlug: "vaal-barrage" },
   { name: "Groothoek Dam",     river: "Kgabanyane River",       fsc:   12.0, pct:  82.7, lastWeek:  85, lastYear:  50.5, province: "Free State" },
   { name: "Saulspoort Dam",    river: "Liebenbergsvlei River",  fsc:   15.1, pct:  98.8, lastWeek: 98.9, lastYear: 100.6, province: "Free State" },
   { name: "Fika-Patso Dam",    river: "Namahadi River",         fsc:   29.5, pct:  71.4, lastWeek:  72.6, lastYear:  100, province: "Free State" },

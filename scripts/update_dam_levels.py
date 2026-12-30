@@ -124,7 +124,8 @@ def main() -> int:
         if not nm or "pct:" not in line:
             continue
         key = norm(nm.group(1))
-        rec = levels.get(key)
+        # DWS lists some with a trailing "Dam" we leave off (Vaalrivier Barrage).
+        rec = levels.get(key) or levels.get(key + "dam")
         if rec is None:
             unmatched.append(nm.group(1))
             continue
